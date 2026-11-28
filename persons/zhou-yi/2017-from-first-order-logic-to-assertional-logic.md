@@ -9,6 +9,30 @@ year: 2017
 [2026-11-28]
 学习 Assertional Logic 在知识库构建方面的潜在应用。
 
+[2026-11-29]
+论文对于实现类似 datalog 的逻辑式语言是有启发的，比如：
+- 把等词（assertion）当作头等公民；
+- 把 `R(x, y)` 的公式显式化为 `R(x, y) = #t`；
+- 把 concept 作为类似引入逻辑式语言。
+
+但是，在 "5 Embedding FOL into Assertional Logic" 一章，
+在尝试把一阶逻辑嵌入断言逻辑的过程中，
+定义连词和量词时直接用了集合论，
+这脱离了形式逻辑系统的主旨，
+即「在纯语法层面定义推演规则」。
+
+「纯语法」也可以理解为：
+对不同类型表达式的定义要简单，
+最简单的 term 所构成的语法树，也可以是图或带有数字；
+但是更重要的限制是，处理表达式的算法要简单、正确且高效。
+
+用集合论解释全称量词，并不符合这个准则。
+
+形式逻辑系统确实是要和模型一起研究，
+但是形式逻辑系统必须是纯语法的，必须能够独立于模型来定义，
+只有这样我们才能用模型论来定义诸如一致性与完备性等元数学定理。
+如果不以纯语法为基础，这些元数学定理就无从谈起。
+
 # Abstract
 
 > First-Order Logic (FOL) is widely regarded as one of the
@@ -167,18 +191,88 @@ assertions 可以作为 individuals，
 其返回类型就用具体的 `O(C1, ..., Cn)` 表示。
 一个 operator 也定义了一个类型。
 
+注意，这里是精确的 range（值域）而不是 codomain（目标域）。
+
+函数类型可以被拆成参数类型 + 等词。
+
+比如：
+
+```scheme
+(claim O (-> C1 ... Cn R))
+```
+
+假设用 `type-of` 表示这里重载的 `O(C1, ..., Cn)`，
+可以写成：
+
+```scheme
+(<= (range O C1 ... Cn) Co)
+```
+
+但是，如果说对于 `O` 的参数类型是固定的，
+那么返回类型也由 `O` 完全确定，
+不需要明显写出 `(C1, ..., Cn)`，
+因为这些参数是不能变化的。
+
 集合论的解释是，schema term 是 term 的集合。
 
 > Then, a _schema assertion_ is of the same form as form (1)
 > except that terms can be replaced by schema terms.
 
-TODO
-
 ## 3.3 The semantics
+
+> An _interpretation_ (also called a _possible world_) is a
+> pair (∆, I), where ∆ is a domain of elements, and I is a
+> mapping function that admits all prior knowledge, and maps
+> each individual into a domain element in ∆, each concept
+> into a set in ∆ and each n-ary operator into an n-ary
+> function in ∆.
+
+prior knowledge 指 domain ∆ 中已有的关系。
+
 # 4 Extensibility via Definitions
+
+这里没有区分定义与 assertion。
+实际实现的时候可以考虑区分。
+
+想要在不引入变量的情况下，
+通过重载参数类型为参数名来定义是函数（operator）。
+这样做是没必要的，直接引入形式参数就可以了。
+
 # 5 Embedding FOL into Assertional Logic
+
+一阶逻辑作为一个形式系统，
+是可以独立于集合论语义而存在的。
+
+但是这里的 prior knowledge 包含了集合论，
+想要在这里表达一阶逻辑的连词与量词时，必须用到集合论。
+这使得这里所定义的系统不能被作为纯粹语法意义上的形式系统来理解。
+
+要知道，现代形式逻辑的核心就在于：
+在纯语法层面定义推演规则，
+来捕捉人们所感兴趣的语义。
+只有这样才能形成证明论。
+
 # 6 Incorporating Probability and More
 ## 6.1 Integrating assertions with probability
 ## 6.2 Interactions between logic and probability via assertions
 ## 6.3 More building blocks
 # 7 Discussion, Related Work and Conclusion
+
+> Thirdly, concepts play a central role in assertional
+> logic, which is natural for human knowledge
+> representation.
+
+assertional logic 的三要素是：
+
+- individuals
+- concepts
+- operators
+
+palantir 的三要素是：
+
+- object -- 包括 object type 和 instance
+- property -- 简单的基础数据类型
+- link -- object 之间的关系，包括 link type 和 instance
+
+其实 palantir 是「面向对象编程」的延续，
+而不是逻辑式语言的延续。
