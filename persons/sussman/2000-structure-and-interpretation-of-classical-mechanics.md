@@ -114,17 +114,19 @@ SICM 的目的在于，
 
 - 语言学中，合法的句子与可能的句子之间的差异。
 
-
 > The motion of a system can be described by giving the
 > position of every piece of the system at each moment.
 > Such a description of the motion of the system is called a
 > _configuration path_; the configuration path specifies the
 > configuration as a function of time.
 
-```scheme
-(define-class motion-system-t ()
-  :configuration-t type-t
-  :configuration-path-t (-> time-t @configuration-t))
+「位形路径」（configuration path），
+或译为「构形路径」。
+
+```meta-lisp
+(define-struct motion-system-t
+  (configuration-t type-t)
+  (configuration-path-t (-> time-t configuration-t)))
 ```
 
 例如 juggling pin：
@@ -135,8 +137,23 @@ SICM 的目的在于，
 > juggling pin is specified by giving the position and
 > orientation of the pin as a function of time.
 
-对于 juggling pin 而言，
-configuration = position + orientation。
+对于 juggling pin 而言：
+
+```
+configuration = position + orientation
+```
+
+注意，位形坐标不含速度，只包含位置和形态：
+
+- 对质点系，位形是各质点位置；
+- 对刚体，包括质心位置和姿态；
+- 对连续体，例如弹性杆、弦、膜、可变形固体，
+  物体内部各点可以相对运动，位形是形变。
+  例如对于沿横轴摆放的弦，
+  其位形可以表示为 `y = u(x, t)`，
+  也可以用 currying 来理解 `y = u(t)(x)`，
+  形变本身由一个 `x` 到 `y` 的函数来描述。
+- 对场，则是场位形（场在空间每一点的取值）。
 
 > The function that we seek takes a configuration path as an
 > input and produces some output. We want this function to
@@ -159,32 +176,6 @@ configuration = position + orientation。
 > systems realizable motions of the system can be formulated
 > in terms of a variational principle.
 
-两个函数如果都是 stationary point，
-那么它们的线性组合显然也是 stationary point。
-
-> In the Newtonian formulation the forces can often be
-> written as derivatives of the potential energy of the
-> system. The motion of the system is determined by
-> considering how the individual component particles respond
-> to these forces. The Newtonian formulation of the
-> equations of motion is intrinsically a
-> particle-by-particle description.
-
-> In the variational formulation the equations of motion are
-> formulated in terms of the difference of the kinetic
-> energy and the potential energy. The potential energy is a
-> number that is characteristic of the arrangement of the
-> particles in the system; the kinetic energy is a number
-> that is determined by the velocities of the particles in
-> the system. Neither the potential energy nor the kinetic
-> energy depend on how those positions and velocities are
-> specified. The difference is characteristic of the system
-> as a whole and does not depend on the details of how the
-> system is specified.  So we are free to choose ways of
-> describing the system that are easy to work with; we are
-> liberated from the particle-by-particle description
-> inherent in the Newtonian formulation.
-
 ## 1.1 The Principle of Stationary Action
 
 > Let us suppose that for each physical system there is a
@@ -197,19 +188,27 @@ configuration = position + orientation。
 
 ### Experience of motion
 
-根据我们的日常经验：
+根据我们关于物理运动的日常经验：
 
-- 构型路径应该是连续且光滑的函数。
+- 位形路径应该是连续且光滑的函数。
 
-- 物理系统的运动不依赖于系统的历史。
+- 物理系统未来的运动不需要知道系统的整个历史；
+  历史对未来的影响已经被压缩到当前状态中。
 
 - 物理系统的运动是确定性的，
   即只要知道了系统的当前状态（通常只是几个参数），
   系统的未来演化方式就是完全确定的。
 
+注意，「能预测未来」不蕴含「能反推历史」，
+因为决定未来的映射不一定可逆。
+
+只要位形路径用是依赖于时间的连续且光滑的函数，
+就满足这里的直觉。
+
 ### Realizable paths
 
-对于可实现的构型路径，我们也有一些直觉上的要求：
+对于可实现的位形路径，
+我们也有一些直觉上的要求：
 
 - 如果一个路径是可实现的，
   那么这个路径的任意一个片段（segment）都是可实现的；
@@ -228,7 +227,7 @@ configuration = position + orientation。
 是每一个瞬间的路径片段上的，
 某种局部属性的聚合。
 
-一种满足件的聚合方式是加法，
+一种满足条件的聚合方式是加法，
 此时路径区分函数是就某个路径的局部属性而言，
 在路径片段上的积分。
 
@@ -260,9 +259,7 @@ action := path-distinguishing function
 > Let `γ` be the configuration-path function;
 
 ```scheme
-(claim configuration-t type-t)
 (define configuration-path-t (-> time-t configuration-t))
-(claim γ (-> time-t configuration-t))
 (claim γ configuration-path-t)
 ```
 
@@ -277,12 +274,14 @@ action := path-distinguishing function
 > in the time interval from `t1` to `t2` is:
 
 ```scheme
-(claim t1 time-t)
-(claim t2 time-t)
 (claim definite-integral
-  (-> (-> time-t real-t) time-t time-t real-t))
+  (-> (-> time-t real-t) time-t time-t
+      real-t))
+
 (claim F
-  (-> configuration-path-t time-t real-t))
+  (-> configuration-path-t time-t
+      real-t))
+
 (define (S γ t1 t2)
   (definite-integral (F γ) t1 t2))
 ```
@@ -292,10 +291,28 @@ action := path-distinguishing function
 > of the function `γ` at that time and the value of any
 > derivatives of `γ` at that time.
 
+这个对 `F` 作为「局部性质的度量」的限制，
+并不能在 `F` 的类型中表示出来。
+只看类型，感觉 `F` 可以依赖于 path 的整体。
+
 > Traditionally, square brackets are put around functional
 > arguments.  In this case, the square brackets remind us
 > that the value of `S` may depend on the function `γ` in
 > complicated ways, such as through its derivatives.
+
+对于「定积分」（definite integral）而言我们不写：
+
+```
+∫[t1, t2] f(x) dx
+```
+
+因为这是有语法设计缺陷的。
+
+我们是直接写对函数的积分：
+
+```
+∫[t1, t2] f
+```
 
 TODO
 
