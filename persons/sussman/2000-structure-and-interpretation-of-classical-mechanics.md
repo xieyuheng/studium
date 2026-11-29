@@ -24,7 +24,7 @@ SICM 的目的在于，
 [2025-02-13] 上面的动机大概是十年前的了。
 现在的动机是 simulation，即完成下面的循环：
 
-```scheme
+```meta-lisp
 (define (game)
   (loop (input)
         (simulation)
@@ -258,14 +258,14 @@ action := path-distinguishing function
 
 > Let `γ` be the configuration-path function;
 
-```scheme
+```meta-lisp
 (define configuration-path-t (-> time-t configuration-t))
 (claim γ configuration-path-t)
 ```
 
 > `γ(t)` is the configuration at time `t`.
 
-```scheme
+```meta-lisp
 (claim t time-t)
 (claim (γ t) configuration-t)
 ```
@@ -273,7 +273,25 @@ action := path-distinguishing function
 > The action of the segment of the path `γ`
 > in the time interval from `t1` to `t2` is:
 
-```scheme
+```
+S[γ](t1, t2) = ∫(t1, t2) F[γ]
+```
+
+对于「定积分」（definite integral）而言我们不写：
+
+```
+∫(t1, t2) f(x)dx
+```
+
+因为这是有语法设计缺陷的。
+
+我们是直接写对函数的积分：
+
+```
+∫(t1, t2) f
+```
+
+```meta-lisp
 (claim definite-integral
   (-> (-> time-t real-t) time-t time-t
       real-t))
@@ -300,23 +318,142 @@ action := path-distinguishing function
 > that the value of `S` may depend on the function `γ` in
 > complicated ways, such as through its derivatives.
 
-对于「定积分」（definite integral）而言我们不写：
+> The function `F` measures some local property of the
+> configuration path `γ`. We can decompose `F[γ]` into two
+> parts: a part that measures some property of a local
+> description and a part that extracts a local description
+> of the path from the path function. The function that
+> measures the local property of the system depends on the
+> particular physical system; the method of construction of
+> a local description of a path from a path is the same for
+> any system.  We can write `F[γ]` as a composition of these
+> two functions:
 
 ```
-∫[t1, t2] f(x) dx
+F[γ] = L ◦ T[γ]    (1.2)
 ```
 
-因为这是有语法设计缺陷的。
+注意，这里的 `L ◦ T[γ]` 是 `L ◦ (T[γ])`，
+先做函数作用，再做函数复合。
 
-我们是直接写对函数的积分：
+> The function `T` takes the path and produces a function of
+> time. Its value is an ordered tuple containing the time,
+> the configuration at that time, the rate of change of the
+> configuration at that time, and the values of higher
+> derivatives of the path evaluated at that time. For the
+> path `γ` and time `t`:
 
 ```
-∫[t1, t2] f
+T[γ](t) = (t, γ(t), Dγ(t), ...)    (1.3)
 ```
 
-TODO
+> We refer to this tuple, which includes as many derivatives
+> as are needed, as the _local tuple_.
+
+这些信息，都可以看作是 path `γ` 在某一时间 `t` 的局部属性。
+因为导数以及高阶导数都是在某一点取极限而算出来的属性。
+
+根据 `F` 的类型，分析 `L` 和 `T` 的类型：
+
+```scheme
+(claim F (-> configuration-path-t time-t real-t))
+
+(claim T (-> configuration-path-t time-t local-tuple-t))
+(claim L (-> local-tuple-t real-t))
+```
+
+> The function `L` depends on the specific details of the
+> physical system being investigated, but does not depend on
+> any particular configuration path. The function `L`
+> computes a real-valued local property of the path.
+
+这一点通过对 `T` 和 `L` 的类型分析可以很明显地看出来。
+
+> We will find that `L` needs only a finite number of
+> components of the local tuple to compute this property:
+> The path can be locally reconstructed from the full local
+> description; that `L` depends on a finite number of
+> components of the local tuple guarantees that it measures
+> a local property.
+
+光滑函数是无穷次可微函数，
+因此可以用局部泰勒展开级数恢复全局函数。
+
+但是这里只用到有限多阶导数，
+所以所依赖的仍然是局部性质。
+
+> The function `L` is called a _Lagrangian_ for the system,
+> and the resulting action,
+
+```
+S[γ](t1, t2) = ∫(t1, t2) L ◦ T[γ]    (1.4)
+```
+
+> is called the _Lagrangian action_. Lagrangians can be
+> found for a great variety of systems. We will see that for
+> many systems the Lagrangian can be taken to be the
+> difference between kinetic and potential energy. Such
+> Lagrangians depend only on the time, the configuration,
+> and the rate of change of the configuration. We will focus
+> on this class of systems, but will also consider more
+> general systems from time to time.
+
+这这段推导中，我们分离出来了所要求的变量，
+也就是 Lagrangian `L`。
+
+下面需要做的，就是通过 `S` 取极值这个条件，
+继续推导出 `L` 所满足的微分方程。
+
+然后只需要确定边界条件，
+就可以解出一条具体的 realizable path。
+
+> The _Principle of Stationary Action_ asserts that for each
+> dynamical system we can cook up a Lagrangian such that a
+> realizable path connecting the configurations at two times
+> `t1` and `t2` is distinguished from all conceivable paths
+> by the fact that the action `S[γ](t1, t2)` is stationary
+> with respect to variations of the path.
+
+> For Lagrangians that depend only on the configuration and
+> rate of change of configuration the variations are
+> restricted to those that preserve the configurations at
+> `t1` and `t2`.
+
+这是说在这种情况下，
+边界条件只需要 configurations，
+不需要 rate of change of configurations。
+
+> For a historical perspective of Maupertuis's, Euler's, and
+> Lagrange's roles in the formulation of the principle of
+> least action, see Jourdain [25].
+>
+> [25] P. E. B. Jourdain, _The Principle of Least Action_,
+> The Open Court Publishing Company, Chicago, 1913.
+
+Fermat 在光学中提出的「最小作用原理」：
+
+> **Exercise 1.1: Fermat optics**
+>
+> Fermat observed that the laws of reflection and refraction
+> could be accounted for by the following facts:
+>
+> - Light travels in a straight line in any particular
+>   medium with a velocity that depends upon the medium.
+>
+> - The path taken by a ray from a source to a destination
+>   through any sequence of media is a path of least total
+>   time, compared to
+>   neighboring paths.
+>
+> Show that these facts do imply the laws of reflection and
+> refraction.
+
+我记得 Feynman 的物理学讲义中，
+专门有针对这个问题的详细分析。
 
 ## 1.2 Configuration Spaces
+
+TODO
 
 状态空间
 状态空间的维度
