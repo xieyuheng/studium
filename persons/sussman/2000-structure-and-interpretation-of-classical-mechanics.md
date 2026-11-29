@@ -442,8 +442,7 @@ Fermat 在光学中提出的「最小作用原理」：
 >
 > - The path taken by a ray from a source to a destination
 >   through any sequence of media is a path of least total
->   time, compared to
->   neighboring paths.
+>   time, compared to neighboring paths.
 >
 > Show that these facts do imply the laws of reflection and
 > refraction.
