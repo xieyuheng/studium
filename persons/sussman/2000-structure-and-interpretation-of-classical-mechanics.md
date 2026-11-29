@@ -36,6 +36,9 @@ SICM 的目的在于，
 
 看来在机器学习领域，很多算法的灵感来自物理知识与经验。
 
+[2026-11-29] 看了朗道十卷中力学一卷，
+其中对变分法的推导确实充满了模糊与歧义。
+
 # Preface
 
 > Classical mechanics is deceptively simple. It is
@@ -64,6 +67,53 @@ SICM 的目的在于，
 > to compute results.
 
 # 1 Lagrangian Mechanics
+
+> The subject of this book is motion, and the mathematical
+> tools used to describe it.
+>
+> Centuries of careful observations of the motions of the
+> planets revealed regularities in those motions, allowing
+> accurate predictions of phenomena such as eclipses and
+> conjunctions. The effort to formulate these regularities
+> and ultimately to understand them led to the development
+> of mathematics and to the discovery that mathematics could
+> be effectively used to describe aspects of the physical
+> world. That mathematics can be used to describe natural
+> phenomena is a remarkable fact.
+
+人类寻找模型来解释世界的过程，
+也是一个归纳推理的过程，
+和机器学习类似：
+
+> Finding the parameters of a function from a data set
+> is known as _learning_.
+>
+> -- The Little Learner
+
+模型所在的空间是整个数学世界，
+猜测出来的一个数学构造本身，
+也会给出一个参数化的模型，
+比如「平方反比定律」中的「平方」就是一个参数。
+
+> There are many conceivable ways a system could move that
+> never occur. We can imagine that the juggling pin might
+> pause in midair or go fourteen times around the head of
+> the juggler before being caught, but these motions do not
+> happen. How can we distinguish motions of a system that
+> can actually occur from other conceivable motions? Perhaps
+> we can invent some mathematical function that allows us to
+> distinguish realizable motions from among all conceivable
+> motions.
+
+这是「变分法」具体技巧背后更一般的思想。
+通过观察所有可能的行为，
+与受「未知约束」而产生的实际行为之间的差异。
+来研究「未知约束」本身。
+
+比如：
+
+- 语言学中，合法的句子与可能的句子之间的差异。
+
 
 > The motion of a system can be described by giving the
 > position of every piece of the system at each moment.
