@@ -452,24 +452,57 @@ Fermat 在光学中提出的「最小作用原理」：
 
 ## 1.2 Configuration Spaces
 
-TODO
+> Specifying the position of all the constituent particles
+> of a system specifies the _configuration_ of the system.
 
-状态空间
-状态空间的维度
-状态轨迹 状态路径
+注意，这里关心的是 position，
+而不包含时间。
+
+> The existence of constraints between parts of the system,
+> such as those that determine the shape of an extended
+> body, means that the constituent particles cannot assume
+> all possible positions. The set of all configurations of
+> the system that can be assumed is called the
+> _configuration space_ of the system.
+
+位形（configuration），
+位形空间（configuration space）。
+
+> The _dimension_ of the configuration space is the smallest
+> number of parameters that have to be given to completely
+> specify a configuration. The dimension of the
+> configuration space is also called the number of _degrees
+> of freedom_ of the system.
+
+位形空间的维度，即自由度。
+
+例如：
+
+- 两个间距固定的质点所组成的系统，
+  类似于一个没有粗细的棍子，
+  其位形空间的维数为 5。
+
+- 抛接棒（juggling pin）的位形空间的维数为 6，
+  三个确定位置，三个确定方向。
+
+> ... the motion of the system may be described as evolving
+> along a path in configuration space. The configuration
+> path may be specified by a function, the
+> configuration-path function, which gives the configuration
+> of the system at any time.
+
+位形路径（configuration path）。
 
 ## 1.3 Generalized Coordinates
 
-In order to be able to talk about specific configurations
-we need to have a set of parameters
-that label the configurations.
+> In order to be able to talk about specific configurations
+> we need to have a set of parameters that label the
+> configurations. The parameters that are used to specify
+> the configuration of the system are called the
+> _generalized coordinates_.
 
-Xie:
-这种对座标系的直觉理解
-也指明了推广座标系这个概念的方向
+上面这句话也可以拆解成如下：
 
-Xie:
-上面这句话也可以拆解成如下
 - In order to be able to talk about something
   we need to have name them.
 - In order to be able to talk about specific configurations
@@ -477,10 +510,128 @@ Xie:
 - we use a set of numerical parameters
   to label the configurations.
 
-Xie:
-这里很多篇幅是用来作 座标系无关 讨论的
-我想如果加入一个限制的话会更好
-比如 限制流形 为 代数方程的零点
+> We may choose to work with more parameters than necessary,
+> but then the parameters will be subject to constraints
+> that restrict the system to possible configurations, that
+> is, to elements of the configuration space.
+
+> So for the time being we will consider only formulations
+> where the number of configuration coordinates is equal to
+> the number of degrees of freedom; later we will learn how
+> to handle systems with redundant coordinates and explicit
+> constraints.
+
+选取座标系的过程，
+其实是选取一个位形空间到欧氏空间的映射：
+
+> In general, the configurations form a space `M` of some
+> dimension n. The n-dimensional configuration space can be
+> parametrized by choosing a coordinate function `X` that
+> maps elements of the configuration space to n-tuples of
+> real numbers.
+
+`M` 虽然是 dimension n，
+但是对 `M` 的描述可能是嵌入在一个高维欧氏空间中的，
+比如 `M` 是球面，虽然位形空间的维度是 2，
+但是球面本身，是要在三维欧氏空间中用代数方程的零点来描述的。
+
+所以这里的 `X` 是一个很具体的函数，
+而不是一个想象中的朴素集合论函数。
+
+只有建立两次座标系，这一节的推导才有意义。
+第一次以欧氏空间为基础座标系，
+通过「方程的零点」来描述整个位形空间，
+此时基础欧氏空间的维数可能大于位形空间的维数。
+再用微分流形的方法，建立「局部图册」座标系，
+此时可以保证每个局部图册的维数都与位形空间相同。
+
+> For a given configuration `m` in the configuration space
+> `M` the values `X^i(m)` of the coordinate functions are
+> the generalized coordinates of the configuration.
+
+关于微分流形：
+
+> These generalized coordinates permit us to identify points
+> of the n-dimensional configuration space with n-tuples of
+> real numbers.
+>
+> More precisely, the generalized coordinates identify open
+> subsets of the configuration space with open subsets of
+> `R^n`. It may require more than one set of generalized
+> coordinates to cover the entire configuration space.
+
+比如为了描述球面，我们可以用上下两片圆盘作为地图。
+
+> A space that can be locally parametrized by smooth
+> coordinate functions is called a _differentiable
+> manifold_. The theory of differentiable manifolds can be
+> used to formulate a coordinate-free treatment of
+> variational mechanics. An introduction to mechanics from
+> this perspective can be found in [2] or [5].
+
+这里的两个引用是：
+
+- [2] Ralph H. Abraham and Jerrold E. Marsden,
+  Foundations of Mechanics, 2nd edition,
+  Addison-Wesley, 1978.
+
+- [5] V. I. Arnold,
+  Mathematical Methods of Classical Mechanics,
+  Springer Verlag, 1980.
+
+选择好了 generalized coordinates，
+就可以区分 configuration path 与 coordinate path。
+
+> The motion of the system can be described by a
+> configuration path `γ` mapping time to configuration-space
+> points. Corresponding to the configuration path is a
+> _coordinate path_ `q = X ◦ γ` mapping time to tuples of
+> generalized coordinates.
+
+> If there is more than one degree of freedom the coordinate
+> path is a structured object: `q` is a tuple of component
+> coordinate path functions `q^i = X^i ◦ γ`.
+> At each instant of time `t`,
+> the values `q(t) = (q^0(t), ..., q^n-1(t))`
+> are the generalized coordinates of a configuration.
+
+思考问题的时候可以用 configuration，
+但是想要计算必须选取座标系，
+并且使用 generalized coordinates of a configuration。
+
+> The derivative `Dq` of the coordinate path `q` is a
+> function that gives the rate of change of the
+> configuration coordinates at a given time:
+> `Dq(t) = (Dq^0(t) ,..., Dq^n-1(t))`.
+> The rate of change of a generalized coordinate is called a
+> _generalized velocity_.
+
+> The derivative of a function `f` is a function.  It is
+> denoted `Df`. Our notational convention is that `D` is a
+> high-precedence operator. Thus `D` operates on the
+> adjacent function before any other application occurs:
+> `Df(x)` is the same as `(Df)(x)`.
+
+连写的 `Df` 是 `D f`，
+但是连写通常没有歧义。
+
+> Given a coordinate path `q = X ◦ γ` the rest of the local
+> tuple can be computed from it. We introduce a function `Г`
+> that does this
+
+```
+Г[q](t) = (t, q(t), Dq(t), ...)    (1.6)
+```
+
+### Lagrangians in generalized coordinates
+
+> The action is a property of a configuration path segment
+> for a particular Lagrangian `L` The action does not depend
+> on the coordinate system that is used to label the
+> configurations. We can use this property to find a
+> coordinate representation `Lx` for the Lagrangian `L`.
+
+TODO
 
 ## 1.4 Computing Actions
 
@@ -503,10 +654,10 @@ Xie:
 # 6 Canonical Perturbation Theory
 # References
 
-- Hans Freudenthal,
+- [15] Hans Freudenthal,
   Didactical Phenomenology of Mathematical Structures,
   Kluwer Publishing Co., Boston, 1983.
 
-- P. E. B. Jourdain,
+- [25] P. E. B. Jourdain,
   The Principle of Least Action,
   The Open CourtPublishing Company, Chicago, 1913.
