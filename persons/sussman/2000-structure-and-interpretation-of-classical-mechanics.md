@@ -635,6 +635,118 @@ TODO
 
 ## 1.4 Computing Actions
 
+> Euler and Lagrange discovered that for a free particle the
+> time-integral of the kinetic energy over the particle's
+> actual path is smaller than the same integral along any
+> alternative path between the same points: a free particle
+> moves according to the principle of stationary action,
+> provided we take the Lagrangian to be the kinetic energy.
+
+> The Lagrangian is formally a function of the local tuple,
+> but any particular Lagrangian only depends on a finite
+> initial segment of the local tuple. We define functions of
+> local tuples by explicitly declaring names for the
+> elements of the initial segment of the local tuple that
+> includes the elements upon which the function depends.
+
+```
+L(t, x, v) = 1/2 * m * (v • v)    (1.14)
+```
+
+> We can express this formula as a procedure:
+
+```meta-lisp
+(claim L-free-particle
+  (-> mass-t (-> local-tuple-t real-t)))
+
+(define ((L-free-particle mass) local)
+  (let ((v (velocity local)))
+    (* 1/2 mass (dot-product v v))))
+```
+
+其中 `local` 是 local tuple。
+相关的 interface 有：
+
+```meta-lisp
+(claim ->local
+  (-> time-t coordinate-t velocity-t local-tuple-t))
+(claim time (-> local-tuple-t time-t))
+(claim coordinate (-> local-tuple-t coordinate-t))
+(claim velocity (-> local-tuple-t velocity-t))
+```
+
+> Suppose we let `q` denote a coordinate path function that
+> maps time to position components:
+
+```
+q(t) = (x(t), y(t), z(t))    (1.15)
+```
+
+> We can make this definition
+
+```scheme
+(define q
+  (up (literal-function 'x)
+      (literal-function 'y)
+      (literal-function 'z)))
+```
+
+> The word `up` is to remind us that in mathematical
+> notation these components are indexed by superscripts.
+> There are also `down` tuples of components that are
+> indexed by subscripts. See the appendix on notation.
+
+> where `literal-function` makes a procedure that represents
+> a function of one argument that has no known properties
+> other than the given symbolic name.
+
+`literal-function` 是为符号运算做准备的。
+
+所说的「符号」真的就是 lisp symbol：
+
+```scheme
+(define (cube x) (* x x x))
+(cube 2) ;; => 8
+(cube 'a) ;; => (* a a a)
+```
+
+又比如：
+
+```scheme
+(print-expression (q 't))
+;; (up (x t) (y t) (z t))
+```
+
+```scheme
+(print-expression ((D q) 't))
+;; (up ((D x) t) ((D y) t) ((D z) t))
+```
+
+> Derivatives of functions yield functions.
+> For example:
+
+```scheme
+((D cube) 2) => 12
+((D cube) 'a) => (* 3 (expt a 2))
+```
+
+```scheme
+(print-expression ((Gamma q) 't))
+;; (up t
+;;     (up (x t) (y t) (z t))
+;;     (up ((D x) t) ((D y) t) ((D z) t)))
+```
+
+```scheme
+(print-expression
+ ((compose (L-free-particle 'm) (Gamma q)) 't))
+;; (+ (* 1/2 m (expt ((D x) t) 2))
+;;    (* 1/2 m (expt ((D y) t) 2))
+;;    (* 1/2 m (expt ((D z) t) 2)))
+```
+
+TODO 给上面提到的函数加类型声明。
+
 ## 1.5 The Euler-Lagrange Equations
 
 ## 1.6 How to Find Lagrangians
