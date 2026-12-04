@@ -543,6 +543,15 @@ Fermat 在光学中提出的「最小作用原理」：
 > maps elements of the configuration space to n-tuples of
 > real numbers.
 
+这里要区分 `configuration-space-t` 与 `coordinate-space-t`：
+
+- 对于 `coordinate-space-t`，
+  我们仍然沿用 `local-tuple-t` 这个类型名。
+
+```meta-lisp
+(claim X (-> configuration-space-t coordinate-space-t))
+```
+
 `M` 虽然是 dimension n，
 但是对 `M` 的描述可能是嵌入在一个高维欧氏空间中的，
 比如 `M` 是球面，虽然位形空间的维度是 2，
@@ -601,6 +610,20 @@ Fermat 在光学中提出的「最小作用原理」：
 > _coordinate path_ `q = X ◦ γ` mapping time to tuples of
 > generalized coordinates.
 
+```meta-lisp
+(define-type configuration-path-t
+  (-> time-t configuration-space-t))
+
+(define-type coordinate-path-t
+  (-> time-t coordinate-space-t))
+
+(claim γ configuration-path-t)
+(claim X (-> configuration-space-t coordinate-space-t))
+
+(define q (compose X γ))
+(claim q coordinate-path-t)
+```
+
 > If there is more than one degree of freedom the coordinate
 > path is a structured object: `q` is a tuple of component
 > coordinate path functions `q^i = X^i ◦ γ`.
@@ -609,7 +632,7 @@ Fermat 在光学中提出的「最小作用原理」：
 > are the generalized coordinates of a configuration.
 
 思考问题的时候可以用 configuration，
-但是想要计算必须选取座标系，
+但是想要计算最好选取座标系，即微分几何的「图册」，
 并且使用 generalized coordinates of a configuration。
 
 > The derivative `Dq` of the coordinate path `q` is a
@@ -628,6 +651,40 @@ Fermat 在光学中提出的「最小作用原理」：
 连写的 `Df` 是 `D f`，
 但是连写通常没有歧义。
 
+> We can make coordinate representations for higher
+> derivatives of the path as well. We introduce the function
+> `田` (pronounced "chart") that extends a coordinate
+> representation to the local tuple:
+
+```
+田[X](t, γ(t), Dγ(t), ...) = (t, q(t), Dq(t), ...)
+```
+
+```meta-lisp
+(claim 田
+  (-> (-> configuration-space-t coordinate-space-t)
+      local-tuple-t
+      local-tuple-t))
+```
+
+`田` 的具体，是在脚注中给出的，但是类型有一些不对。
+这可能意味着，如果想要按照这里的方式做定义，
+`local-tuple-t` 需要带有输入的 path 函数本身，
+而不能只记录 path 函数在某一时间 `t` 的各个阶导数。
+因为如果从「模式匹配」的角度看这里对 `田` 的定义，
+`田` 在作用于一个 `local-tuple-t` 时，
+从中匹配出了用于计算这个 `local-tuple-t` 的 path 函数 `γ`。
+
+但是其实是：
+给定两个空间 `A` 和 `B` 之间的光滑坐标变换 `X`，
+对于 `A` 空间中的任意一个路径 `γ: T -> A`，
+被映射到 `B` 空间中的某一个路径 `q: T -> B`，
+那么给出一个 `γ` 在某一点 `t` 的有限阶导数所组成的元组：
+`(t, γ(t), Dγ(t), ...)`，我们就可以直接根据 `X`
+计算出 `(t, q(t), Dq(t), ...)`，而不用知道具体的 `γ` 和 `q`。
+
+TODO 这就是复合函数的高阶链式法则，也就是 jet 的函子性。
+
 > Given a coordinate path `q = X ◦ γ` the rest of the local
 > tuple can be computed from it. We introduce a function `Г`
 > that does this
@@ -635,6 +692,16 @@ Fermat 在光学中提出的「最小作用原理」：
 ```
 Г[q](t) = (t, q(t), Dq(t), ...)    (1.6)
 ```
+
+```meta-lisp
+(claim Г (-> coordinate-path-t time-t local-tuple-t))
+```
+
+```
+Г[q] = 田[X] ◦ T[γ]    (1.7)
+```
+
+TODO
 
 ### Lagrangians in generalized coordinates
 
@@ -778,7 +845,7 @@ q(t) = (x(t), y(t), z(t))    (1.15)
   (definite-integral (compose L (Gamma q)) tl t2))
 ```
 
-TODO 区分 coordinate-path-t 与 configuration-path-t。
+TODO
 
 ## 1.5 The Euler-Lagrange Equations
 
