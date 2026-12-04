@@ -113,6 +113,8 @@ SICM 的目的在于，
 比如：
 
 - 语言学中，合法的句子与可能的句子之间的差异。
+- 八皇后问题中，所有摆放皇后的方式与符合约束的摆放方式。
+  在这个问题中约束是已知的。
 
 > The motion of a system can be described by giving the
 > position of every piece of the system at each moment.
@@ -210,25 +212,29 @@ configuration = position + orientation
 对于可实现的位形路径，
 我们也有一些直觉上的要求：
 
-- 如果一个路径是可实现的，
+- 线性性：
+  如果一个路径是可实现的，
   那么这个路径的任意一个片段（segment）都是可实现的；
   反之如果一个路径被分成了很多片段，
   并且每个片段都是可实现的，
   那么这整个路径就是可实现的。
 
-- 一个路径片段可实现与否，依赖于其上的每一个点。
+- 同一性：
+  一个路径片段可实现与否，依赖于其上的每一个点。
   并且依赖于每一个点的方式都是一样的，
   每个点都是平等的，没有特殊的点。
 
-- 一个路径片段可实现与否，只依赖于这个片段内的点。
+- 局部性：
+  一个路径片段可实现与否，只依赖于这个片段内的点。
   即路径片段的可实现性是一个局部属性。
 
-因此所要找的路径区分函数，
+因此所要找的「路径区分函数」，
 是每一个瞬间的路径片段上的，
 某种局部属性的聚合。
 
-一种满足条件的聚合方式是加法，
-此时路径区分函数是就某个路径的局部属性而言，
+「线性性」与「同一性」让我们猜测应该使用积分，
+也就是说聚合方式是加法，
+此时「路径区分函数」是就某个路径的局部属性而言，
 在路径片段上的积分。
 
 这里的注释是：
@@ -312,6 +318,11 @@ S[γ](t1, t2) = ∫(t1, t2) F[γ]
 这个对 `F` 作为「局部性质的度量」的限制，
 并不能在 `F` 的类型中表示出来。
 只看类型，感觉 `F` 可以依赖于 path 的整体。
+
+但是，下一步会将 `F[γ]` 分解为 `L ◦ T[γ]`，
+此时「局部性质的度量」这一限制就可以被代码表达出来了。
+可见类型对限制的表达不完全是，可以寻找别的手段，
+其中最常用的就是继续分解函数。
 
 > Traditionally, square brackets are put around functional
 > arguments.  In this case, the square brackets remind us
@@ -522,7 +533,9 @@ Fermat 在光学中提出的「最小作用原理」：
 > constraints.
 
 选取座标系的过程，
-其实是选取一个位形空间到欧氏空间的映射：
+就是给「位形空间」设计微分集合「图册」的过程，
+其中每个「地图」都是「位形空间」中的开集，
+到欧氏空间中的开集之间的光滑同胚：
 
 > In general, the configurations form a space `M` of some
 > dimension n. The n-dimensional configuration space can be
@@ -737,6 +750,10 @@ q(t) = (x(t), y(t), z(t))    (1.15)
 ;;     (up ((D x) t) ((D y) t) ((D z) t)))
 ```
 
+> So the composition `L о Г` is a function of time that
+> returns the value of the Lagrangian for this point on the
+> path:
+
 ```scheme
 (print-expression
  ((compose (L-free-particle 'm) (Gamma q)) 't))
@@ -745,7 +762,23 @@ q(t) = (x(t), y(t), z(t))    (1.15)
 ;;    (* 1/2 m (expt ((D z) t) 2)))
 ```
 
-TODO 给上面提到的函数加类型声明。
+> According to equation (1.11) we can compute the Lagrangian
+> action from time `t1` to time `t2` as:
+
+(1.11) 是广义座标系版本的 (1.4)。
+
+```meta-lisp
+(claim lagrangian-t (-> local-tuple-t real-t))
+
+(claim Lagrangian-action
+  (-> lagrangian-t coordinate-path-t
+      time-t time-t
+      real-t))
+(define (Lagrangian-action L q tl t2)
+  (definite-integral (compose L (Gamma q)) tl t2))
+```
+
+TODO 区分 coordinate-path-t 与 configuration-path-t。
 
 ## 1.5 The Euler-Lagrange Equations
 
