@@ -1561,7 +1561,8 @@ gradient 的历史决定 learning rate，
 但是不用再纠结它的取值了，
 因为我们将用历史数据来计算 `adaptive-learning-rate`。
 
-> This version of gradient-descent has the somewhat cryptic name _RMSProp_.
+> This version of gradient-descent has the somewhat cryptic
+> name _RMSProp_.
 >
 > The term _RMS_ stands for _root mean square_, which
 > reflects the fact that we use the _mean_ (i.e., the
@@ -1695,7 +1696,8 @@ r(t) ≈ E[g(t)^2]
 # Interlude V: Extensio Magnifico!
 
 在之前简单的「逐点扩展」之外，
-这一章学习如何实现依赖于 tensor 的 rank 的函数扩张。
+这一章学习如何实现更灵活的，
+依赖于 tensor 的 rank 的函数扩张。
 
 判断 rank 的辅助函数：
 
@@ -1965,21 +1967,86 @@ r(t) ≈ E[g(t)^2]
 
 # 10: Doing the Neuron Dance
 
-如何构造更复杂的，模仿人类神经网络的函数，作为 target 函数呢？
+> So far, our target functions have been very limited.
+>
+> Functions like `line`, `quad`, and `plane` use only a
+> small number of parameters, and are suitable for only
+> certain kinds of data sets that can be modeled by these
+> simple functions.
+>
+> If we have more complex target functions, we could teach
+> them to recognize irises and other things using data sets
+> that consist of appropriately labeled images.
+>
+> Or, we could teach them to recognize objects, faces, and
+> other interesting features in images. Or, understand
+> speech, or written language, or do many other things that
+> are otherwise difficult for machines to do.
 
-用函数复合就可以吗？
+"iris" 同时有「虹膜」和「鸢尾花」的意思，
+词源是希腊语中的「彩虹」。
+
+下面介绍用来构造复杂「模型函数」的基础函数：
+
+```meta-lisp
+(claim rectify-0 (-> scalar-t scalar-t))
+
+(define rectify-0
+  (lambda (s)
+    (cond
+      ((< s 0.0) 0.0)
+      (else s))))
+
+(claim rectify (-> tensor-t tensor-t))
+
+(define rectify (ext1 rectify-0 0))
+```
+
+> Nonlinear functions like rectify are referred to as
+> _deciders_. They make a small decision about their
+> arguments and transfer the decision to their result.
+>
+> Otherwise known as _activation functions_. We use the term
+> _deciders_ here to emphasize their intent.
 
 称 activation functions 为 deciders，
-activation 来自神经网络的比喻，
+activation 来自「神经网络」的比喻，
 但是 decider 这样的命名更接地气。
+
+> Using a decider as one of the smaller functions in our
+> collection of functions allows us to make tiny decisions
+> involving just a few parameters that assimilate into a
+> final decision such as what kinds of irises we have.
+
+下面介绍带有「模型参数」的基本函数 `linear-1-1`：
+
+- 与之前的 `plane` 完全一样。
+  其实是一个用来形成「线性组合」的函数。
+
+```meta-lisp
+(define linear-1-1
+  (lambda (t)
+    (lambda (θ)
+      (+ (dot-product (ref θ 0) t)
+         (ref θ 1)))))
+```
+
+引入 `relu-1-1` 函数：
+
+```meta-lisp
+(define relu-1-1
+  (lambda (t)
+    (lambda (θ)
+      (rectify ((linear-1-1 t) θ)))))
+```
+
+TODO
 
 > Functions like relu are known
 > as artificial neurons. Each
 > neuron has a linear part, like
 > linear, and a nonlinear
 > decider like rectify.
-
-引入 relu 函数。
 
 > **The Rule of Artificial Neurons**
 >
