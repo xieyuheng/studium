@@ -84,7 +84,7 @@ y = w x + b
 翻译建议：
 
 - w, b 是「模型参数」，或「可学习参数」
-- x 是「自变量」，或「输入」
+- x 是「自变量」，或「输入数据」
 
 > Functions that accept parameters after the arguments are
 > known as
@@ -93,8 +93,7 @@ y = w x + b
 >
 > Parameterized functions are used where we must figure out
 > the right values for the parameters (here, `w` and `b`)
-> from given values of `x` and the corresponding values of
-> `y`.
+> from given values of `x` and the corresponding values of `y`.
 
 已知「带参数的函数」（parameterized functions）
 和输入输出的「数据集」（dataset），
@@ -135,7 +134,10 @@ y = x
 > Finding the parameters of a function from a data set
 > is known as _learning_.
 
+在这本书中，
 结构相关的知识称作 rule，
+行文相关的知识称作 law。
+
 这里给出第一条 rule：
 
 > **The Rule of Parameters**
