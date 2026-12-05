@@ -2031,7 +2031,11 @@ activation 来自「神经网络」的比喻，
          (ref θ 1)))))
 ```
 
-引入 `relu-1-1` 函数：
+这里 `-1-1` 后缀的意思是 `t` 与 `(ref θ 0)` 都是 tensor-1。
+
+> We compose the non-parameterized, nonlinear decider
+> `rectify` with `linear-1-1` to get this parameterized
+> nonlinear function, `relu-1-1`
 
 ```meta-lisp
 (define relu-1-1
@@ -2039,6 +2043,29 @@ activation 来自「神经网络」的比喻，
     (lambda (θ)
       (rectify ((linear-1-1 t) θ)))))
 ```
+
+> The name `relu` is short for _rectifying linear unit_.
+>
+> It rectifies the scalar result of `linear-1-1`.
+
+翻译为「整流线性单元」，
+来自电子学中的「整流」（rectification），
+是把交流电变成直流电，让电流基本只往一个方向流。
+对信号做「整流」，就是只保留正值、把负值压掉。
+
+下面对 "weight" 这个概念的解释，
+是以对 "decider" 的解释为铺垫的。
+看似简单的解释，其实是很有本领的。
+
+> The function `relu-1-1` makes a _weighted decision_ about
+> its argument tensor `t`.
+>
+> Each element of the tensor `θ[0]` is known as a
+> _weight_. Each weight decides how much the corresponding
+> element in the argument matters in the final decision.
+>
+> The closer a weight is to `0.0`, the less that element in
+> the argument matters.
 
 TODO
 
