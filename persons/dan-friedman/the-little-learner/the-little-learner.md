@@ -96,7 +96,7 @@ y = w x + b
 > from given values of `x` and the corresponding values of `y`.
 
 已知「带参数的函数」（parameterized functions）
-和输入输出的「数据集」（dataset），
+和输入输出的「数据集」（data set），
 就可以推测出合理的模型参数（parameters）。
 
 带参数的函数：
@@ -164,7 +164,7 @@ y = x
 
 # 2: The More We Learn, the Tenser We Become
 
-介绍 Tenser 的概念。
+介绍 Tensor 的概念。
 
 所有的实数称为标量（scalar）。
 

@@ -120,11 +120,33 @@ date: 2026-12-05
 # 1: The Lines Sleep Tonight
 
 ```scheme
-(define-concept line
-  "TODO")
+(define-concept line)
+(define-concept data-set)
+(define-concept model-parameters)
+(define-concept parameterized-function)
+
+(define-concept learning
+  "Finding the parameters of a function from a data set
+   is known as _learning_.")
+
+(define-concept machine-learning
+  "We can define a function that determines model parameters
+   for any data set, and such a function is an example of
+   what is known as _machine learning_.")
 ```
 
 # 2: The More We Learn, the Tenser We Become
+
+```scheme
+(define-concept tensor)
+(define-concept scalar)
+(define-concept tensor-length)
+(define-concept tensor-shape)
+(define-concept tensor-rank)
+
+;; TODO
+```
+
 # Interlude I: The More We Extend, the Less Tensor We Get
 # 3: Running Down a Slippery Slope
 # 4: Slip-slidin’ Away
