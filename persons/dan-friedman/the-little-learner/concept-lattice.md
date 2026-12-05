@@ -148,17 +148,69 @@ date: 2026-12-05
 ```
 
 # Interlude I: The More We Extend, the Less Tensor We Get
+
+将标量的函数「逐点扩展」成张量函数。
+
 # 3: Running Down a Slippery Slope
+
+介绍如何把「模型函数」
+转化为「极值点」问题中的「目标函数」。
+
 # 4: Slip-slidin’ Away
+
+介绍梯度下降算法。
+
 # Interlude II: Too Many Toys Make Us Hyperactive
+
+用「动态作用域」实现「超参数」。
+
 # 5: Target Practice
+
+具体机器学习例子的练习。
+
 # Interlude III: The Shape of Things to Come
+
+介绍一种 tensor 的缩写。
+
 # 6: An Apple a Day
+
+通过作用于「待参函数」的「修饰器函数」，
+实现每次计算梯度时，只用到所有数据集的一个小随机样本。
+
 # 7: The Crazy “ates”
+
+通过抽象出三个接口函数，
+使得 `revise` 过程中的每个 parameter 可以带有附加信息。
+
 # 8: The Nearer Your Destination, the Slower You Become
+
+介绍 momentum gradient descent 算法，
+对应带惯性/阻尼的粒子在势能面中运动。
+也就是模拟「滑滑梯」。
+
+用到了上一章「parameter 可以带有附加信息」这个新特性。
+
 # Interlude IV: Smooth Operator
+
+用「指数加权移动平均」（EMA, exponential moving average），
+来实现信号处理中的「一阶低通滤波」，
+得到一个对统计学中随机变量的局部一阶矩（局部均值）的估计。
+
 # 9: Be Adamant
+
+介绍 adaptive moment estimation，
+用 gradient 的历史决定 learning rate。
+
+用一阶矩给方向，用二阶矩给尺度归一化。
+
+算法的灵感来源从物理学，转向信号处理与统计学。
+
 # Interlude V: Extensio Magnifico!
+
+在之前简单的「逐点扩展」之外，
+这一章学习如何实现更灵活的，
+依赖于 tensor 的 rank 的函数扩张。
+
 # 10: Doing the Neuron Dance
 # 11: In Love with the Shape of Relu
 # 12: Rock Around the Block

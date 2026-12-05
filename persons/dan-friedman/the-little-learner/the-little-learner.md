@@ -308,7 +308,7 @@ scalar 的 shape 是空列表 `(list)`。
 > use the concept of _descending_ into the higher-ranked
 > tensors to accomplish this.
 
-这个扩张将会在之后用来实现自动微分，
+这个扩张将会在之后用来实现「自动微分」，
 但是实际的高效的自动微分计算，
 是不能使用这种动态语言的方式的，
 甚至可能也不能使用这里对于不同 shape 的 tensor 的重载。
@@ -328,6 +328,27 @@ learning 问题是根据数据集寻找模型参数，
 所谓「求极值点」，就是求使得目标函数取极值的模型参数。
 
 > 数据集 + 模型 -> 目标函数
+
+类型如下的「模型函数」：
+
+```meta-lisp
+(-> input-data-t parameters-t
+    output-data-t)
+```
+
+需要被转化为等待数据集的函数：
+
+```meta-lisp
+(-> input-data-t output-data-t parameters-t
+    real-t)
+```
+
+而其中 `input-data-t + output-data-t = data-set-t`，
+并且 data set 是已知的，所以就得到「目标函数」：
+
+```meta-lisp
+(-> parameters-t real-t)
+```
 
 当模型参数为 well fitted 时，目标函数取极值。
 
@@ -513,6 +534,7 @@ z = (x + y) * y
 
 这一章继续完善「求极值点」问题的解法。
 
+对于固定的 `θ[1]` 而言，
 横轴是 `θ[0]` 纵轴是 loss，
 画图就可以看出这个「求极值点」问题的全貌。
 
@@ -1621,7 +1643,7 @@ Adam：
 均方描述幅度/尺度。
 
 把当前梯度 `g(t)` 看成一个随训练过程变化的随机量，
-Adam 维护两个指数滑动平均：
+Adam 维护两个指数移动平均：
 
 ```math
 v(t) = smooth(μ, v(t-1), g(t))
@@ -1649,10 +1671,9 @@ r(t) ≈ E[g(t)^2]
   调整 learning rate 这个超参数。
 
 它之所以有「惯性」效果，
-是因为用了指数滑动平均，
+是因为用了指数移动平均，
 保留了历史信息；
 但「一阶矩」这个名字来自统计，不来自物理。
-
 
 利用 Hessian 矩阵（精确曲率），
 牛顿法这类二阶优化算法，
@@ -1673,7 +1694,8 @@ r(t) ≈ E[g(t)^2]
 
 # Interlude V: Extensio Magnifico!
 
-这一章学习如何实现就 tensor 的 rank 而言的 extended functions。
+在之前简单的「逐点扩展」之外，
+这一章学习如何实现依赖于 tensor 的 rank 的函数扩张。
 
 判断 rank 的辅助函数：
 
