@@ -2066,32 +2066,113 @@ activation 来自「神经网络」的比喻，
 >
 > The closer a weight is to `0.0`, the less that element in
 > the argument matters.
+>
+> It is known as a _bias_. It is similar to `b` also from
+> frame 22:11.
+>
+> The bias parameter shifts the point at which `rectify`
+> makes its decision to result in `0.0`.
 
-TODO
+之前直线的方程参数名为 `w` 和 `b`，
+正是因为有 weight 和 bias 的意思。
 
-> Functions like relu are known
-> as artificial neurons. Each
-> neuron has a linear part, like
-> linear, and a nonlinear
-> decider like rectify.
+> Functions like relu are known as _artificial neurons_.
+> Each neuron has a linear part, like `linear-1-1`,
+> and a nonlinear decider like `rectify`.
 
 > **The Rule of Artificial Neurons**
 >
 > An artificial neuron is a parameterized linear function
 > composed with a nonlinear decider function.
 
-> Let's see an illustration of
-> how multiple uses of relus
+> Let's see an illustration of how multiple uses of relus
 > can be combined to do more interesting things.
 
-获得用 relu 的复合模拟更复杂的函数的直觉。
+生物学类比：
 
-用 `halfStrip` 和 `fullStrip` 为例子，
-因为根据勒贝格（Lebesgue）积分的方案，
-任何函数都可以被分解为 `halfStrip` 和 `fullStrip`，
-即 piecewise-linear approximation。
+> The function `relu-1-1` is a simplified model of how real
+> neurons in the brain work.
+>
+> This is also why our compositionally constructed target
+> functions are known as _neural networks_, or neural nets
+> for short.
 
-这类方案叫做 universal approximation。
+用一些例子建立 `relu` 函数的直觉。
+
+下面可以用据勒贝格积分来说明，
+参数不同的 `relu` 函数的线性组合，
+可以用来模拟任意函数：
+
+首先，两个 `w` 参数相同 `b` 参数不同的 `relu` 相减，
+可以得到一个 `half-strip`，
+即向右无限延伸的条状函数。
+
+```meta-lisp
+(define half-strip
+  (lambda (x θ)
+    (- ((relu-1-1 (@tensor x)) (@list (ref θ 0) (ref θ 1)))
+       ((relu-1-1 (@tensor x)) (@list (ref θ 0) (ref θ 2))))))
+```
+
+其次，两个高度相同的 `half-strip` 相减，
+可以得到一个 `full-strip`，
+即一个两边都有边界的条状函数，
+像是一个矮的梯形台子。
+
+```meta-lisp
+(define full-strip
+  (lambda (x θ)
+    (- (half-stripe x (@list (ref θ 0) (ref θ 1) (ref θ 2)))
+       (half-stripe x (@list (ref θ 3) (ref θ 4) (ref θ 5))))))
+```
+
+这些条状函数可以堪称是勒贝格积分中的微元，
+只要有足够多的参数，也就是足够多的 `relu` 的线性组合，
+就可以用来拟合任意函数。
+
+> Just how interesting a function we can come up with is
+> usually estimated by the number of parameters available
+> for us to update and the number of invocations of
+> `relu-1-1` we rely on.
+
+如此得到的是「局部线性近似」（piecewise-linear approximation）。
+
+> The results are known as the theorems of
+> _universal approximation_.
+
+当然，模仿勒贝格积分的方式，
+只是拟合函数时使用的笨办法。
+实际应用时，是给出足够多的参数，
+然后用数据集与机器学习来寻找最佳拟合参数。
+
+# 笔记：生物学类比
+
+最初的生物学类比使用「阶跃函数」（Step Function），
+体现了生物神经元「全有或全无」的放电特性。
+
+`relu` 作为 activation function 没有饱和的正值部分，
+可以理解为：输入刺激越强，
+神经元的「放电频率」（Firing Rate）就越高。
+
+作为神经元的简化模型 `relu` 忽略了时间动态。
+真实的神经元活动，
+涉及膜电位随时间的积分、不应期、动作电位的精确时序等，
+而 ReLU 是一个静态的、无记忆的函数。
+
+相对的，有「脉冲神经网络」（Spiking Neural Network, SNN），
+其中信息不仅编码在「发了多少个脉冲」里，
+更关键的是编码在「在什么时刻发放脉冲」中。
+
+SNN 的基本单元是「脉冲神经元」。
+最常用的是「泄漏积分点火」（Leaky Integrate-and-Fire, LIF）。
+它的工作方式高度仿生：
+
+- 积分（Integrate）：接收输入脉冲，膜电位累积。
+- 泄漏（Leaky）：膜电位会随时间自然衰减。
+- 点火（Fire）：当膜电位超过阈值，
+  神经元发放一个脉冲，然后 reset。
+
+如何训练这种神经网络是难点。
 
 # 11: In Love with the Shape of Relu
 

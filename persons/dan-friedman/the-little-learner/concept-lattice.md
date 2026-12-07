@@ -212,6 +212,14 @@ date: 2026-12-05
 依赖于 tensor 的 rank 的函数扩张。
 
 # 10: Doing the Neuron Dance
+
+介绍神经元的生物学类比以及 relu 函数。
+
+用勒贝格积分来论证，
+只要参数足够多，
+也就是用足够多的 relu 函数做线性组合。
+就可以拟合任意函数。
+
 # 11: In Love with the Shape of Relu
 # 12: Rock Around the Block
 # 13: An Eye for an Iris
