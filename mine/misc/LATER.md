@@ -1,3 +1,9 @@
+# 变分法
+
+- cornelius-lanczos/
+- leonard-susskind/
+- mark-levi/
+
 # 用 AI 来完成之前的项目
 
 mimor
