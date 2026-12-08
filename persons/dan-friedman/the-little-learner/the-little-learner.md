@@ -1929,7 +1929,7 @@ r(t) ≈ E[g(t)^2]
 (define *-2-1 (ext2 * 2 1))
 ```
 
-`*-2-1` 是 matrix-vector multiplication。
+注意，`*-2-1` 是一种特殊的逐点扩张，而不是矩阵向量乘法。
 
 > We're using different base ranks. This means that `*-2-1`
 > descends into both its arguments until it has reached a
@@ -2176,55 +2176,316 @@ SNN 的基本单元是「脉冲神经元」。
 
 # 11: In Love with the Shape of Relu
 
-这一章学习神经网络的 layer，
-layer function 是特殊的 target function，
-有一样的类型声明。
+这一章学习神经网络的 layer。
 
-有不同类型的 layer：
+> We can think of a _layer_ as a group of neurons (like
+> `relu-1-1`) that all operate on the same tensor.
+>
+> More technically, a layer is made up of a _layer function_
+> and a `θ` that contains parameters for the layer function.
 
-- dense layers (fully-connected layers)
+layer 也是一个 target 函数，
+把多个 neuron 组合成一个 layer 时，
+neuron 的参数也要组合起来。
 
-  In general, the layer function of a dense
-  layer with `m` neurons takes one input tensor of shape `[n]`,
-  and parameters weight of shape `[m, n]` and bias of shape `[m]`,
-  and invokes each of those `m` neurons on input,
-  to produce output tensor of shape `[m]`.
+比如下面的 target：
 
-  We say that the width of this layer is `m`.
+- 输入 shape 是 `(list 7)`；
+  输出 shape 是 `(list 4)`。
+
+- 两个参数的 shape 分别是：
+  - weight `(list 4 7)`；
+  - bias `(list 4)`。
+
+```meta-lisp
+(lambda (t)
+  (lambda (θ)
+    (let ((w (ref θ 0)) (b (ref θ 1)))
+      (@tensor
+        ((relu-1-1 t) (@list (tref w 0) (tref b 0)))
+        ((relu-1-1 t) (@list (tref w 1) (tref b 1)))
+        ((relu-1-1 t) (@list (tref w 2) (tref b 2)))
+        ((relu-1-1 t) (@list (tref w 3) (tref b 3)))))))
+```
+
+> Layers with this structure are known as _dense layers_.
+>
+> Also known as _fully-connected layers_.
+
+「全连接层」（fully-connected layers），
+「稠密层」（dense layers）。
+
+假设用 dependent type，那么可以定义 `dense-layer-fn-t`：
+
+- `n` 是输入 tensor-1 的长度。
+- `m` 是 neuron 的个数，也是输出 tensor-1 的长度。
+
+```meta-lisp
+(claim dense-layer-fn-t (-> nat-t nat-t type-t))
+
+(define (dense-layer-fn-t n m)
+  (-> (tensor-t (@list n))
+      (tuple-t
+        (@list
+          (tensor-t (@list m n))
+          (tensor-t (@list m))))
+      (tensor-t (@list m))))
+```
+
+> We say that the _width_ of this layer is `m`.
+
+关于类型 dense layer 的类型：
 
 > **The Law of Dense Layers**
 >     (Initial Version)
 >
-> A dense layer function invokes m neurons on an n-element
-> input tensor-1 and produces an m-element output tensor-1.
+> A dense layer function invokes `m` neurons on an
+> `n`-element input tensor-1 and produces an `m`-element
+> output tensor-1.
+
+我不理解下面的 "in a single invocation of `*-2-1`" 是什么意思。
 
 > **The Law of Dense Layers**
 >     (Final Version)
 >
-> A dense layer function invokes m neurons on an n-element
-> input tensor-1 that produces an m-element output tensor-1
-> in a single invocation of *-2-1.
+> A dense layer function invokes `m` neurons on an
+> `n`-element input tensor-1 that produces an `m`-element
+> output tensor-1 in a single invocation of `*-2-1`.
 
-注意，这里对 `linear` 的定义要用 `matrixVactorMul`，而不能用 `dot`。
+假设 dependent type，看 `*-2-1` 的类型：
 
-观察这里 `matrixVactorMul` 和 `dot` 的定义，
-也许我们在处理 tensor 的函数的时候，
-应该放弃传统线性代数中，只有行向量与列向量才能 `dot` 的限制，
-也许行列向量的发明只是为了书写矩阵乘向量的时候方便。
+```meta-lisp
+(claim *-2-1
+  (forall* ((m nat-t)
+            (n nat-t))
+    (-> (tenser-t (@list m n)) (tenser-t (@list n))
+        (tenser-t (@list m n)))))
+```
 
-> The list of shapes of the tensor2 and
-> tensor1 parameters necessary for a layer is
+`dot-product-2-1` 是矩阵作用于向量：
+
+```meta-lisp
+(claim dot-product-2-1
+  (forall* ((m nat-t)
+            (n nat-t))
+    (-> (tenser-t (@list m n)) (tenser-t (@list n))
+        (tenser-t (@list m)))))
+
+(define dot-product-2-1
+  (lambda (w t)
+    (sum (*-2-1 w t))))
+```
+
+例子：
+
+```meta-lisp
+(the (tenser-t (@list 2))
+  (dot-product-2-1
+    (the (tenser-t (@list 2 3))
+      (@tenser
+        (@tenser 2.0 1.0 3.1)
+        (@tenser 3.7 4.0 6.1)))
+    (the (tenser-t (@list 3))
+      (@tenser 1.3 0.4 3.3))))
+;; => (@tenser 13.23 26.54)
+```
+
+> Here is `linear`, which is similar to `linear-1-1` from
+> frame 197:14, except that it uses `•-2-1` instead of `•`.
+
+```meta-lisp
+(claim linear
+  (forall* ((m nat-t)
+            (n nat-t))
+    (-> (tensor-t (@list n))
+        (tuple-t
+          (@list
+            (tensor-t (@list m n))
+            (tensor-t (@list m))))
+        (tensor-t (@list m)))))
+
+(define linear
+  (lambda (t)
+    (lambda (θ)
+      (+ (dot-product-2-1 (ref θ 0) t)
+        (ref θ 1)))))
+```
+
+> We now define the layer function `relu`, which is similar
+> to `relu-1-1` from frame 198:17, except that it uses
+> `linear` instead of `linear-1-1`
+
+```meta-lisp
+(claim relu
+  (forall* ((m nat-t)
+            (n nat-t))
+    (-> (tensor-t (@list n))
+        (tuple-t
+          (@list
+            (tensor-t (@list m n))
+            (tensor-t (@list m))))
+        (tensor-t (@list m)))))
+
+(define relu
+  (lambda (t)
+    (lambda (θ)
+      (rectify ((linear t) θ)))))
+```
+
+也就是说，由于 `relu-1-1` 的定义中已经带有线性组合函数了。
+所以为了形成 layer，也就是形成 `relu-1-1` 的线性组合，
+修改其中的线性组合函数 `linear-1-1` 就可以了。
+
+> The list of shapes of the tensor-2 and
+> tensor-1 parameters necessary for a layer is
 > known as the _shape list_ of the layer.
 
-在带有 dependent type 的语言中，
-shape list 就是 layer 的类型参数。
+其实就是说把类型：
 
-这里很多篇幅用来处理 `k-relu` 的 currying，
-看来带有自动 currying 的语言是必要的。
+```meta-lisp
+(tuple-t
+  (@list
+    (tensor-t (@list m n))
+    (tensor-t (@list m))))
+```
 
-> The problem is that network functions, as
-> in 1-relu, 2-relu, and 3-relu above, must
-> take their arguments t and θ one at a time.
+简化为：
+
+```meta-lisp
+(@list
+  (@list m n)
+  (@list m))
+```
+
+也可以定义 `layer-t`：
+
+```meta-lisp
+(define (layer-t shape-list)
+  (tuple-t (list-map shape-list tensor-t)))
+```
+
+使得：
+
+```meta-lisp
+(assert-equal
+  (layer-t
+    (@list
+      (@list m n)
+      (@list m)))
+  (tuple-t
+    (@list
+      (tensor-t (@list m n))
+      (tensor-t (@list m)))))
+```
+
+> A _network function_ assembles layer functions together so
+> that the output of one layer becomes the input to the next
+> layer.
+
+这就是「可组合」的好处：
+network function 和 layer function 一样，
+也是一种特殊的 target function。
+
+```meta-lisp
+(define 1-relu
+  (lambda (t)
+    (lambda (θ)
+      ((relu t) θ))))
+
+(define 2-relu
+  (lambda (t)
+    (lambda (θ)
+      ((relu
+         ((relu t) θ))
+       (list-drop θ 2)))))
+
+(define 3-relu
+  (lambda (t)
+    (lambda (θ)
+      ((2-relu
+         ((relu t) θ))
+       (list-drop θ 2)))))
+```
+
+这里用了一些篇幅来处理 `k-relu` 的 currying，
+看来这个可能是学生所反馈的难点。
+
+注意 `k-relu` 是带有显式 `k` 参数的，
+而不是直接用 `θ` 的长度：
+
+```meta-lisp
+(define k-relu
+  (lambda (k)
+    (lambda (t)
+      (lambda (θ)
+        (cond
+          ((zero? k) t)
+          (else
+           (((k-relu (sub1 k))
+             ((relu t) θ))
+            (list-drop θ 2))))))))
+```
+
+这某种程度上说明了自动 currying 的重要性。
+
+在带有自动 currying 的 meta-lisp 中，
+可以直接写最初的最清晰的版本：
+
+```meta-lisp
+(define (k-relu k t θ)
+  (cond
+    ((zero? k) t)
+    (else
+     (k-relu (sub1 k)
+             (relu t θ)
+             (list-drop θ 2)))))
+```
+
+> It's time for a slightly bigger example. Let's take a
+> 3-layer network where the input is a tensor-1 of shape
+>
+>  (list 32)
+>
+> and the width of
+>
+>   the first dense layer is 64
+>   the second dense layer is 45
+>   the third dense layer is 26
+>
+> What is the network function for this network?
+
+其类型标注可以写成：
+
+```meta-lisp
+(the
+  (tuple-t
+    (@list
+      (tensor-t (@list 64 32))
+      (tensor-t (@list 64))
+      (tensor-t (@list 45 64))
+      (tensor-t (@list 45))
+      (tensor-t (@list 26 45))
+      (tensor-t (@list 26))))
+  (k-relu 3))
+```
+
+或：
+
+```meta-lisp
+(the
+  (layer-t
+    (@list
+      (@list 64 32)
+      (@list 64)
+      (@list 45 64)
+      (@list 45)
+      (@list 26 45)
+      (@list 26)))
+  (k-relu 3))
+```
+
+> Together `(k-relu 3)` and this list of shapes fully
+> describe our example neural network.
 
 # 12: Rock Around the Block
 

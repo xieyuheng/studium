@@ -221,6 +221,15 @@ date: 2026-12-05
 就可以拟合任意函数。
 
 # 11: In Love with the Shape of Relu
+
+这一章讲解如何用 neuron（也就是 `relu`）的线性组合，
+来构造一种特殊的 neural network 模型函数，
+即「全连接层函数」（fully-connected layer function），
+或者称「稠密层函数」（dense layer function）。
+
+定义了 `k-relu` 函数，
+可以用来生成任意 dense k-layer 的模型函数。
+
 # 12: Rock Around the Block
 # 13: An Eye for an Iris
 # Interlude VI: How the Model Trains
