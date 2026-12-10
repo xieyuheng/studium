@@ -1984,9 +1984,6 @@ r(t) ≈ E[g(t)^2]
 > speech, or written language, or do many other things that
 > are otherwise difficult for machines to do.
 
-"iris" 同时有「虹膜」和「鸢尾花」的意思，
-词源是希腊语中的「彩虹」。
-
 下面介绍用来构造复杂「模型函数」的基础函数：
 
 ```meta-lisp
@@ -2599,6 +2596,42 @@ parameters 的 shape list 必须作为分离的 metadata 给出，
 ```
 
 # 13: An Eye for an Iris
+
+"iris" 同时有「虹膜」和「鸢尾花」的意思，
+词源是希腊语中的「彩虹」。
+
+所以这里「识别鸢尾花的眼睛」又是文字游戏。
+
+> 埃德加叔叔的花园里有 150 株鸢尾花，来自 3 个不同物种：
+>
+>   山鸢尾（Iris setosa）
+>   变色鸢尾（Iris versicolor）
+>   维吉尼亚鸢尾（Iris virginica）
+>
+> 每个物种各有 50 株。
+
+这里所用的是真实数据集。
+由植物学家 Edgar Anderson 在 1935 年采集，
+被统计学家 R.A. Fisher 在 1936 年论文中使用。
+
+> He takes a flower from each plant, and measures
+>
+>   the width and length of the sepals
+>   the width and length of the petals
+>
+> and he records the species of the plant from which the
+> flower has grown.
+>
+> Uncle Edgar believes that these four scalars are enough to
+> correctly classify an iris according to its species.
+
+术语：
+
+- calyx -- 花萼
+- sepal -- 萼片
+- petal -- 花瓣
+
+TODO
 
 > Degrees of belief is the confidence we have
 > about a certain statement.
