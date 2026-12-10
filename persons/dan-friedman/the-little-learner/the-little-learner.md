@@ -2490,53 +2490,113 @@ network function 和 layer function 一样，
 
 # 12: Rock Around the Block
 
-前一章定义的 `k-relu`，
-给出了 `k` 之后，
-对所接受的 parameters 完全没有约束。
-
+前一章定义的 `k-relu`，给定了 `k` 之后，
+对所接受的 parameters 完全没有约束，
 parameters 的 shape list 必须作为分离的 metadata 给出，
 这一章我们改进这一点。
 
-> We begin by introducing blocks.
-> (A block is short for network building block.)
+> While this separation is sometimes useful, it is more
+> convenient when defining large and complex networks, to
+>
+>   define the layer functions and shapes together for each
+>   layer
+>
+> and then
+>
+>   _stack the layers_ to combine them into a single network
+>   function and a single list of shapes
+
+这里的 "define layer and shapes together"，
+就是类型系统的思想：
+
+> The principle of type theory is:
+>
+> We should study **terms** and **types** together.
+>
+> -- Xie Yuheng
+
+> We begin by introducing _blocks_.
+>
+> A _block_ is short for _network building block_.
+>
 > A block associates a layer function with its shape list.
 
-可以说是带有一些运行时的类型信息了，
-也许可以在 compose block 的时候用来检查 shape 是否符合？
+在 scheme 中用 list：
 
-- 其实不是，在做 composition 的时候，
-  shape list 只是简单地被 append 到一起，
-  shape list 之间并没有什么相互的约束（constraints）。
+```scheme
+(define block
+  (lambda (fn shape-lst)
+    (list fn shape-lst)))
+```
+
+如果是在 meta-lisp 中，可以用 `define-struct`：
+
+```meta-lisp
+(define-type target-fn-t
+  (-> tensor-t parameters-t tensor-t))
+
+(define-type shape-list-t
+  (list-t (list-t nat-t)))
+
+(define-struct block-t
+  (fn target-fn-t)
+  (shape-list shape-list-t))
+```
 
 > Now let's see the real magic in these blocks.
-> A neural network is fully described by a
-> network function and a shape list.
+>
+> As frame 233:71 shows, a neural network is fully described
+> by a network function and a shape list.
 
-> Oh, that means a neural
-> network can also be a block!
-> So stacking blocks together
-> also produces another block.
+> Oh, that means a neural network can also be a block!
+>
+> So stacking blocks together also produces another block.
 
-找到了！什么？
-范畴的态射。
-那是带有 shape list 的 layer functions。
+定义 block 之间的 `block-stacks`，
+使得我们可以做如下调用：
 
-有 composition 的地方，就有范畴与它的态射，
-而上一章的 `k-relu` 显然是在做 composition，
-因此要找范畴与态射。
-
-但是，如果真的是范畴的话，
-单位元是什么？
-就是对 输入 tensor 而言的 identity function，
-并且忽略 parameters。
-
-想要成为范畴，
-还需要检查复合是满足结合律的，
-这是显然的。
+```meta-lisp
+(block-stacks
+  (@list
+    (block relu
+      (@list
+        (@list 64 32)
+        (@list 64)))
+    (block relu
+      (@list
+        (@list 45 64)
+        (@list 45)))
+    (block relu
+      (@list
+        (@list 26 45)
+        (@list 26)))))
+```
 
 > **The Law of Blocks**
+>
 > Blocks can be stacked to form bigger blocks
 > and complete networks.
+
+> We can also define functions that produce specific kinds
+> of blocks. Here's a useful one
+
+```meta-lisp
+(define dense-block
+  (lambda (n m)
+    (block relu
+      (@list
+        (@list m n)
+        (@list m)))))
+```
+
+然后就可以直接写：
+
+```meta-lisp
+(block-stacks
+  (dense-block 32 64)
+  (dense-block 64 45)
+  (dense-block 45 26))
+```
 
 # 13: An Eye for an Iris
 

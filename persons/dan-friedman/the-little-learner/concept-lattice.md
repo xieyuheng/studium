@@ -231,6 +231,19 @@ date: 2026-12-05
 可以用来生成任意 dense k-layer 的模型函数。
 
 # 12: Rock Around the Block
+
+> A neural network is fully described
+> by a network function and a shape list.
+
+a network function 函数作为扩展函数，
+可以作用于任意 tensor。
+
+所以这一章给出把 shape list 这个 meta data
+和 network function 组合起来形成 block。
+
+block 之间可以复合，
+类似于带有类型的函数复合。
+
 # 13: An Eye for an Iris
 # Interlude VI: How the Model Trains
 # Interlude VII: Are Your Signals Crossed?
